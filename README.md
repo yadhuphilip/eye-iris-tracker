@@ -171,6 +171,35 @@ the source of truth; there is no version file. The workflow uses the
 short-lived `GITHUB_TOKEN` and only pushes the tag, so it does not need write
 access to protected branches.
 
+The workflow is split into three visible job blocks:
+
+| Job block | Purpose |
+|-----------|---------|
+| **Validate** | Installs test dependencies and runs `pytest` (read-only). |
+| **Generate release notes** | Resolves the bump and groups commits since the previous tag. |
+| **Create annotated tag** | Runs only if the previous jobs succeed and a tag is needed. |
+
+The annotated tag message contains the note, for example:
+
+```text
+Release v1.2.0 (minor)
+
+Merged PR: feat: minor add gaze overlay
+
+### Features
+- add gaze overlay (`a1b2c3d`)
+
+### Fixes
+- camera fallback (`d4e5f6a`)
+```
+
+Commits are grouped by their conventional prefix: **Breaking changes**
+(`!:` / `BREAKING CHANGE`), **Features** (`feat:`), **Fixes** (`fix:`),
+**Documentation** (`docs:`), **Maintenance** (`chore:`, `ci:`, `test:`,
+`refactor:`, `perf:`, `build:`, `style:`, `revert:`), and **Other** for anything
+else. Squash-merged PRs give the cleanest notes because each merge becomes one
+commit. The message can be read with `git tag -l --format='%(contents)' <tag>`.
+
 ## PR title suggestions
 
 Put the release keyword in the **PR title** when opening a PR into `main`.
