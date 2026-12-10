@@ -1,8 +1,31 @@
 # Eye Iris Tracker
 
+## Table of Contents
+
+- [About](#about)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Setup](#setup)
+- [Run](#run)
+  - [Flags, defaults and allowed values](#flags-defaults-and-allowed-values)
+  - [Keys](#keys)
+- [Running while the Mac is locked or asleep](#running-while-the-mac-is-locked-or-asleep)
+- [macOS camera permission](#macos-camera-permission)
+- [How it works](#how-it-works)
+- [Releases](#releases)
+- [PR title suggestions](#pr-title-suggestions)
+- [Contributing](#contributing)
+- [Development and tests](#development-and-tests)
+- [Notes](#notes)
+
+## About
+
 A Python + OpenCV app that uses the MacBook front camera to detect the eyes,
 find each **iris/pupil center**, show **enlarged** eye views with the iris
 center mapped, and plot the **left eye's movement** over time.
+
+It runs locally on macOS, supports two detection engines (MediaPipe and pure
+OpenCV), and writes nothing to disk unless `--record` is passed.
 
 ## Features
 
@@ -147,6 +170,88 @@ If several keywords appear, `major` wins over `minor`, and `minor` over
 the source of truth; there is no version file. The workflow uses the
 short-lived `GITHUB_TOKEN` and only pushes the tag, so it does not need write
 access to protected branches.
+
+## PR title suggestions
+
+Put the release keyword in the **PR title** when opening a PR into `main`.
+The title is what the release workflow reads after the merge (direct pushes use
+the commit subject instead).
+
+| Change type | Suggested PR title | Result from `v1.0.1` |
+|-------------|--------------------|----------------------|
+| Breaking change | `feat: major replace detection API` | `v2.0.0` |
+| New feature | `feat: minor add gaze overlay` | `v1.1.0` |
+| Fix / docs / chore | `fix: patch camera fallback` | `v1.0.2` |
+| No release needed | `docs: update setup steps` | tests only, no tag |
+
+Rules:
+
+- Keywords are matched as whole words and are case-insensitive.
+- If several appear, precedence is `major` > `minor` > `patch`.
+- Keep the keyword in the title, not only in the description.
+- Check the current version with `git tag --sort=-v:refname | head -1`.
+- The workflow only pushes a tag; it never commits to `main`.
+
+## Contributing
+
+1. Branch from `main`:
+
+   ```sh
+   git checkout main
+   git pull --ff-only
+   git checkout -b feat/my-change
+   ```
+
+2. Make your change and run the camera-free tests:
+
+   ```sh
+   .venv/bin/python -m pytest -q
+   ```
+
+3. Commit and push:
+
+   ```sh
+   git add -A
+   git commit -m "feat: minor describe your change"
+   git push -u origin feat/my-change
+   ```
+
+4. Open a PR into `main`. Include `major`, `minor`, or `patch` in the title so
+   the release workflow tags the merge (see
+   [PR title suggestions](#pr-title-suggestions)).
+
+Guidelines:
+
+- Keep PRs focused: one change per PR.
+- Do not commit `.venv/`, `__pycache__/`, `models/*.task`, or `recordings/`;
+  they are already ignored.
+- For camera or model issues, include your macOS version, Python version,
+  engine (`--engine`), and the full traceback.
+- Update this README when you add or change a flag.
+
+## Development and tests
+
+The release workflow runs on every push to `main` and before creating a tag.
+
+Local setup:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements-dev.txt
+```
+
+Run the tests:
+
+```sh
+.venv/bin/python -m pytest -q
+```
+
+The tests are camera-free and cover `parse_args`, side assignment, eye
+grouping, and `MovementGraph` calibration/pruning. They do not need a webcam,
+MediaPipe, or the model download, so they also run quickly on a free Linux CI
+runner.
 
 ## Notes
 
