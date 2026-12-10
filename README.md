@@ -130,6 +130,24 @@ enable your terminal, then re-run. Without permission you only get empty frames.
 5. **Graph** — left-iris `(x, y)` are sampled every frame; deviations from the
    calibrated baseline are plotted against a rolling time window.
 
+## Releases
+
+Every push to `main` runs the unit tests in `.github/workflows/release.yml`.
+When the merged PR title (or direct-push commit subject) contains one of these
+keywords, a new `vX.Y.Z` tag is created after the tests pass:
+
+| Keyword | Version change | Example |
+|---------|----------------|---------|
+| `major` | first number   | `v1.2.3` → `v2.0.0` |
+| `minor` | second number  | `v1.2.3` → `v1.3.0` |
+| `patch` | third number   | `v1.2.3` → `v1.2.4` |
+
+If several keywords appear, `major` wins over `minor`, and `minor` over
+`patch`. With no keyword, the tests still run but no tag is created. Tags are
+the source of truth; there is no version file. The workflow uses the
+short-lived `GITHUB_TOKEN` and only pushes the tag, so it does not need write
+access to protected branches.
+
 ## Notes
 
 - The delay buffer costs memory proportional to `--delay` (JPEG-compressed, so

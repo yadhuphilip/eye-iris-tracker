@@ -67,7 +67,8 @@ jobs:
           fi
           echo "bump=$bump" >> "$GITHUB_OUTPUT"
 
-          latest="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)"
+          latest="$(git tag --list 'v*' --sort=-v:refname \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)"
           if [ -z "$latest" ]; then
             echo "No semver tag yet; create the baseline v1.0.0 tag first."
             echo "version=" >> "$GITHUB_OUTPUT"
